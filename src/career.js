@@ -70,8 +70,9 @@ async function readResume(file) {
   const pdfjs = await import('pdfjs-dist');
   const { default: workerUrl } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
   try {
+    const doc = await task.promise;
     if (doc.numPages > 30) throw new Error('Choose a PDF with 30 pages or fewer.');
     const pages = [];
     for (let i = 1; i <= doc.numPages; i++) {
@@ -83,7 +84,7 @@ async function readResume(file) {
     if (!cv) throw new Error('This PDF has no extractable text. Paste the CV text to continue.');
     return cv;
   } finally {
-    await doc.destroy();
+    await task.destroy();
   }
 }
 
