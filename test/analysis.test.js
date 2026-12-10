@@ -38,6 +38,17 @@ const spec = {
   minimum: '95', maximum: '120', units: 'orders', title: 'Orders', type: 'bar',
 };
 
+test('explicitly disclaimed CV experience does not count as evidence', () => {
+  const report = analyzeCareer('No experience with SQL, but built dashboards with Tableau.', 'SQL and Tableau');
+  assert.deepEqual(report.gaps, ['SQL']);
+  assert.deepEqual(report.matches.map(item => item.label), ['Tableau']);
+});
+
+test('audit rejects shifted CSV fields and reads quoted thousands correctly', () => {
+  assert.throws(() => auditChart({ ...spec, source: 'label,value\nA,1,200' }), /column count/);
+  assert.equal(auditChart({ ...spec, source: 'label,value\nA,"1,200"' }).source[0].value, 1200);
+});
+
 test('chart audit distinguishes discrepancies, missing evidence and correct growth', () => {
   const result = auditChart(spec);
   assert.deepEqual(result.claimRows.map(row => row.status), ['Verified', 'Contradicted', 'Unverifiable']);

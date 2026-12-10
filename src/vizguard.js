@@ -30,7 +30,10 @@ function parseSeries(input, label) {
   const labels = new Set();
   return data.map((row, i) => {
     const name = String(row[key] || '').trim();
-    const value = Number(row[val]);
+    if (row.length !== headers.length) throw new Error(`${label} record ${i + 2} has a different column count from the header. Quote values containing commas.`);
+    const raw = String(row[val] ?? '').trim();
+    const decimal = /^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+    const value = decimal.test(raw) ? Number(raw.replaceAll(',', '')) : NaN;
     if (!name || !String(row[val] || '').trim() || !Number.isFinite(value) || Math.abs(value) > 1e15) {
       throw new Error(`${label} row ${i + 2} needs a label and a finite value within ±1 quadrillion.`);
     }

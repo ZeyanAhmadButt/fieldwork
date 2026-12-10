@@ -19,7 +19,7 @@ try { database = JSON.parse(localStorage.getItem(storageKey)); } catch { saved =
 database ||= structuredClone(sample);
 let tab = 'Overview', selectedDate = today, selectedPeriod = today.slice(0, 7), search = '', message = '';
 const paid = (id, period) => database.payments.reduce((sum, payment) =>
-  sum + (payment.id === id && payment.period === period ? payment.amount : 0), 0);
+  sum + (payment.id === id && payment.period === period ? Math.round(payment.amount * 100) : 0), 0) / 100;
 const rs = value => `PKR ${number(value, 2)}`;
 const mark = (label, tone = '') => `<span class="pill ${tone}">${escape(label)}</span>`;
 const studentOptions = () => database.students.map(student => `<option value="${escape(student.id)}">${escape(student.name)} · ${escape(student.id)}</option>`).join('');

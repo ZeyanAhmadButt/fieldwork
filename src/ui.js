@@ -67,6 +67,7 @@ export function readCsv(text) {
   return rows;
 }
 
+let chartSequence = 0;
 export function chart({ points, forecast = [], type = 'line', min, max, name, format = number, markFormat = format, colors = [] }) {
   const width = 720, height = 280, left = 78, right = 23, top = 20, bottom = 46;
   const series = [...points, ...forecast];
@@ -79,6 +80,7 @@ export function chart({ points, forecast = [], type = 'line', min, max, name, fo
   const line = (data, offset = 0) => data.map(({ value }, i) => `${x(i + offset)},${y(value)}`).join(' ');
   const baseline = y(Math.max(floor, Math.min(0, ceiling)));
   const bars = type === 'bar';
+  const clipId = 'plot-range-' + ++chartSequence;
   const ticks = Array.from({ length: 5 }, (_, i) => {
     const value = ceiling - (ceiling - floor) * i / 4;
     return `<line class="gridline" x1="${left}" x2="${width - right}" y1="${y(value)}" y2="${y(value)}"/>
@@ -95,8 +97,9 @@ export function chart({ points, forecast = [], type = 'line', min, max, name, fo
       (i % Math.ceil(series.length / 10) === 0) ? `<text class="tick" x="${x(i)}" y="${height - 17}" text-anchor="middle">${escape(String(label).slice(0, 13))}</text>` : ''}`;
   }).join('');
   return `<div class="chart"><svg viewBox="0 0 ${width} ${height}" role="group" aria-label="${escape(name)}">
-    ${ticks}${bars ? '' : `<polygon class="area" points="${x(0)},${baseline} ${line(points)} ${x(points.length - 1)},${baseline}"/>
-      <polyline class="trend" points="${line(points)}"/>${forecast.length ? `<polyline class="forecast" points="${line([points.at(-1), ...forecast], points.length - 1)}"/>` : ''}`}${marks}</svg></div>`;
+    ${ticks}${bars ? '' : `<defs><clipPath id="${clipId}"><rect x="${left}" y="${top}" width="${width - left - right}" height="${height - top - bottom}"/></clipPath></defs>
+      <g clip-path="url(#${clipId})"><polygon class="area" points="${x(0)},${baseline} ${line(points)} ${x(points.length - 1)},${baseline}"/>
+      <polyline class="trend" points="${line(points)}"/>${forecast.length ? `<polyline class="forecast" points="${line([points.at(-1), ...forecast], points.length - 1)}"/>` : ''}</g>`}${marks}</svg></div>`;
 }
 
 export function isoToday() {

@@ -53,7 +53,10 @@ export function analyzeCareer(cv, job, extra = '') {
   const lines = cv.split('\n').filter(line => line.trim());
   const matches = [], gaps = [];
   for (const [label, aliases] of requested) {
-    const line = lines.find(value => aliases.some(alias => includes(value, alias)));
+    const line = lines.find(value => {
+      const positive = value.replace(/\b(?:no (?:prior )?experience (?:with|in|using)|never (?:used|worked with)|unfamiliar with)\b[^.;!?]*?(?=\s*\b(?:but|however)\b|[.;!?]|$)/gi, ' ');
+      return aliases.some(alias => includes(positive, alias));
+    });
     if (line) matches.push({ label, evidence: line.trim().slice(0, 260) });
     else gaps.push(label);
   }

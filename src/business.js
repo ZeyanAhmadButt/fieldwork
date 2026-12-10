@@ -81,7 +81,12 @@ export function forecastMonths(points, metric) {
 
 async function salesFile(file) {
   if (file.size > 20_000_000) throw new Error('Choose a file under 20 MB.');
-  if (/\.csv$/i.test(file.name)) return { sheets: [], data: parseSales(readCsv(await file.text())) };
+  if (/\.csv$/i.test(file.name)) {
+    const grid = readCsv(await file.text());
+    const malformed = grid.findIndex(row => row.length !== grid[0].length);
+    if (malformed >= 0) throw new Error(`CSV record ${malformed + 1} has a different column count from the header. Quote amounts containing commas.`);
+    return { sheets: [], data: parseSales(grid) };
+  }
   if (!/\.xlsx$/i.test(file.name)) throw new Error('Choose an .xlsx or .csv file.');
   const { default: readExcelFile } = await import('read-excel-file/browser');
   const workbook = await readExcelFile(file);
@@ -155,6 +160,7 @@ export function business(root) {
         if (requestId !== importCounter) return;
         ({ data, sheets, index: sheetIndex } = load);
         source = file.name;
+        currency = 'units';
         category = '';
         message = '';
       } catch (error) {
@@ -179,6 +185,7 @@ export function business(root) {
     }; });
     root.querySelector('#sales-sample').onclick = () => {
       importCounter++;
+      currency = 'USD';
       data = { rows: demo, invalid: 0 }; source = 'Sample dataset'; sheets = []; message = ''; category = ''; render();
     };
     root.querySelector('#sales-template').onclick = () => downloadCsv('sales-upload-template.csv', headers,
