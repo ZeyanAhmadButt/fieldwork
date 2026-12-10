@@ -1,0 +1,20 @@
+{
+  "name": "fieldwork",
+  "version": "1.0.0",
+  "description": "Four browser-based portfolio apps",
+  "scripts": {
+    "test": "node --test",
+    "build": "vite build --base=./",
+    "dev": "vite"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "read-excel-file": "^9.3.25"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "private": true
+}
